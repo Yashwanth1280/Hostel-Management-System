@@ -1,0 +1,206 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SHMS{% endblock %}</title>
+
+  <!-- Bootstrap CSS -->
+  <link rel="stylesheet" href="{% static 'hostel_ui/blue_hrms/assets/css/bootstrap.min.css' %}">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="{% static 'hostel_ui/blue_hrms/assets/css/font-awesome.min.css' %}">
+  <!-- Line Awesome -->
+  <link rel="stylesheet" href="{% static 'hostel_ui/blue_hrms/assets/css/line-awesome.min.css' %}">
+  <!-- Select2 CSS -->
+  <link rel="stylesheet" href="{% static 'hostel_ui/blue_hrms/assets/css/select2.min.css' %}">
+  <!-- Datatables CSS -->
+  <link rel="stylesheet" href="{% static 'hostel_ui/blue_hrms/assets/css/dataTables.bootstrap4.min.css' %}">
+  <!-- DateTimePicker CSS -->
+  <link rel="stylesheet" href="{% static 'hostel_ui/blue_hrms/assets/css/bootstrap-datetimepicker.min.css' %}">
+  <!-- Main Theme Style -->
+  <link rel="stylesheet" href="{% static 'hostel_ui/blue_hrms/assets/css/style.css' %}">
+
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <div class="main-wrapper">
+
+    <!-- Header -->
+    <div class="header bg-primary text-white p-2 d-flex justify-content-between">
+      <a class="navbar-brand text-white" href="{% url 'home' %}">SHMS</a>
+      <div>
+        {% if user.is_authenticated %}
+          <span class="me-3">Logged in as {{ user.username }}</span>
+          <form action="{% url 'logout' %}" method="post" style="display: inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-light">
+              Logout
+            </button>
+          </form>
+        {% else %}
+          <a class="btn btn-sm btn-outline-light" href="{% url 'login' %}">Login</a>
+        {% endif %}
+      </div>
+    </div>
+    <!-- /Header -->
+
+    {% if user.is_authenticated %}
+      <!-- Sidebar -->
+      <div class="sidebar" id="sidebar">
+        <div class="sidebar-inner slimscroll">
+          <ul class="sidebar-menu">
+            <li class="menu-title">Hostel Management System</li>
+
+            <!-- Hall Clerk menus -->
+            {% if user.profile.role == 'hall_clerk' %}
+              <li>
+                <a href="{% url 'home' %}"><i class="la la-home"></i> <span>Home</span></a>
+              </li>
+              <li class="submenu">
+                <a href="#" class="submenu-title"><i class="la la-building"></i> <span>Hostels</span></a>
+                <ul class="submenu-content">
+                  <li><a href="{% url 'halls:hall_create' %}">Add Hostel</a></li>
+                  <li><a href="{% url 'halls:hall_list'   %}">View Hostels</a></li>
+                </ul>
+              </li>
+              <li class="submenu">
+                <a href="#" class="submenu-title"><i class="la la-user"></i> <span>Students</span></a>
+                <ul class="submenu-content">
+                <a href="{% url 'students:student_list' %}">View Students</a>
+                <a href="{% url 'students:student_create' %}">Add Student</a>
+                <a href="{% url 'students:admission_list' %}">View Admissions</a>
+                <a href="{% url 'students:admission_create' %}">New Admission</a>
+                </ul>
+              </li>
+            {% endif %}
+
+            <!-- Student menus -->
+            {% if user.profile.role == 'student' %}
+              <li>
+                <a href="{% url 'students:my_admissions' %}"><i class="la la-user-graduate"></i> <span>My Admissions</span></a>
+              </li>
+              <li>
+                <a href="{% url 'payments:pay_dues' %}">Pay Dues</a>
+              </li>
+              <li class="submenu">
+                <a href="#" class="submenu-title"><i class="la la-exclamation-circle"></i> <span>Complaints</span></a>
+                <ul class="submenu-content">
+                  <li><a href="{% url 'complaints:complaint_create' %}">New Complaint</a></li>
+                  <li><a href="{% url 'complaints:complaint_list'   %}">View Complaints</a></li>
+                </ul>
+              </li>
+            {% endif %}
+
+            <!-- Mess Manager menus -->
+            {% if user.profile.role == 'mess_manager' %}
+              <li class="submenu">
+                <a href="#" class="submenu-title"><i class="la la-cutlery"></i> <span>Mess</span></a>
+                <ul class="submenu-content">
+                  <li><a href="{% url 'mess:messcharge_create' %}">Enter Mess Charges</a></li>
+                  <li><a href="{% url 'mess:messcharge_list'   %}">View Mess Charges</a></li>
+                </ul>
+              </li>
+            {% endif %}
+
+            <!-- Finance Officer menus -->
+            {% if user.profile.role == 'finance_officer' or user.profile.role == 'warden' %}
+              <li class="submenu">
+                <a href="#" class="submenu-title"><i class="la la-money"></i> <span>Finances</span></a>
+                <ul class="submenu-content">
+                  <li><a href="{% url 'finances:allocation_create'  %}">Allocate Grant</a></li>
+                  <li><a href="{% url 'finances:expenditure_create' %}">Record Expenditure</a></li>
+                  <li><a href="{% url 'finances:pettyexpense_create'%}">Petty Expenses</a></li>
+                  <li><a href="{% url 'finances:allocation_report'  %}">View Grant Report</a></li>
+                </ul>
+              </li>
+              <li class="submenu">
+                <a href="#" class="submenu-title"><i class="la la-credit-card"></i> <span>Payments</span></a>
+                <ul class="submenu-content">
+                  <li><a href="{% url 'payments:payment_create' %}">New Payment</a></li>
+                  <li><a href="{% url 'payments:payment_list'   %}">View Payments</a></li>
+                  <li><a href="{% url 'payments:dues_overview'  %}">Student Dues</a></li>
+                </ul>
+              </li>
+            {% endif %}
+
+            <!-- Warden menus -->
+            {% if user.profile.role == 'warden' %}
+            <li>
+              <a href="{% url 'halls:overall_occupancy' %}">Overall Occupancy</a>
+            </li>
+            {% if user.profile.user_hall_id %}
+              <li>
+                <a href="{% url 'halls:hall_occupancy' user.profile.user_hall_id %}">
+                  My Hall Occupancy
+                </a>
+              </li>
+                     {% endif %}
+                   {% endif %}
+          
+              <li class="submenu">
+                <a href="#" class="submenu-title"><i class="la la-exclamation-circle"></i> <span>Complaints</span></a>
+                <ul class="submenu-content">
+                  <li><a href="{% url 'complaints:complaint_list' %}">View Complaints</a></li>
+                  {% if user.profile.role == 'warden' and user.profile.user_hall_id %}
+                  <li>
+                    <a href="{% url 'halls:atr_list' user.profile.user_hall_id %}">
+                      View ATRs
+                    </a>
+                  </li>
+                  <li>
+                    <a href="{% url 'halls:atr_create' user.profile.user_hall_id %}">
+                      Submit ATR
+                    </a>
+                  </li>
+                {% endif %}
+              </li>
+              
+            {% endif %}
+
+            <!-- staff menus -->
+            {% if user.profile.role == 'staff_admin' %}
+                <li><a href="{% url 'staff:staff_create'      %}">Add Staff</a></li>
+                <li><a href="{% url 'staff:staff_list'        %}">View Staff</a></li>
+                <li><a href="{% url 'staff:attendance_list'   %}">Attendance</a></li>
+                <li><a href="{% url 'staff:payroll_list' %}"><i class="la la-money"></i><span>Payroll</span></a></li>
+              </ul>
+            </li>
+            {% endif %}
+            
+            
+          </ul>
+        </div>
+      </div>
+      <!-- /Sidebar -->
+    
+
+    <!-- Page Wrapper -->
+    <div class="page-wrapper">
+      <div class="content container-fluid">
+        {% block content %}{% endblock %}
+      </div>
+    </div>
+    <!-- /Page Wrapper -->
+
+  </div>
+  <!-- /Main Wrapper -->
+
+  <!-- Core JS -->
+  <script src="{% static 'hostel_ui/blue_hrms/assets/js/jquery-3.2.1.min.js'       %}"></script>
+  <script src="{% static 'hostel_ui/blue_hrms/assets/js/popper.min.js'          %}"></script>
+  <script src="{% static 'hostel_ui/blue_hrms/assets/js/bootstrap.min.js'       %}"></script>
+  <script src="{% static 'hostel_ui/blue_hrms/assets/js/jquery.slimscroll.min.js'%}"></script>
+
+  <!-- Plugin JS -->
+  <script src="{% static 'hostel_ui/blue_hrms/assets/js/select2.min.js'            %}"></script>
+  <script src="{% static 'hostel_ui/blue_hrms/assets/js/jquery.dataTables.min.js'   %}"></script>
+  <script src="{% static 'hostel_ui/blue_hrms/assets/js/dataTables.bootstrap4.min.js'%}"></script>
+  <script src="{% static 'hostel_ui/blue_hrms/assets/js/bootstrap-datetimepicker.min.js'%}"></script>
+
+  <!-- Main App JS -->
+  <script src="{% static 'hostel_ui/blue_hrms/assets/js/app.js' %}"></script>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>
